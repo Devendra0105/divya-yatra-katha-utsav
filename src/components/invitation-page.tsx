@@ -23,6 +23,9 @@ import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { sanitizeInviteeName } from "@/lib/invitation";
 import { chiefYajmans, distinguishedYajmans, type YajmanProfile } from "@/data/guests";
 
+
+
+
 const journeyNote = "जयपुर से आरंभ, जयपुर में समापन";
 
 /** Top‑level page component */
@@ -45,7 +48,7 @@ export function InvitationPage() {
 
   return (
     <SiteFrame>
-      <InvitationContent guestName={guestName} />
+      <InvitationContent guestName={guestName} opened={opened} />
     </SiteFrame>
   );
 }
@@ -89,11 +92,12 @@ function AnchorButton({
   );
 }
 /** Main content after the cover is opened */
-function InvitationContent({ guestName }: { guestName: string | undefined }) {
+function InvitationContent({ guestName, opened }: { guestName: string | undefined; opened: boolean }) {
   useScrollReveal();
   useEffect(() => {
     document.getElementById("invite")?.focus({ preventScroll: true });
   }, []);
+
 
   return (
     <>
@@ -113,6 +117,7 @@ function InvitationContent({ guestName }: { guestName: string | undefined }) {
     </>
   );
 }
+
 
 /** Section that shows the invitation details and navigation buttons */
 function InviteSection() {
@@ -338,7 +343,7 @@ export function InformationSection() {
       <h2 className="text-xl font-semibold text-foreground mb-6">यात्रा निर्देश</h2>
       <div className="max-w-3xl mx-auto space-y-8">
         {/* Instructions table */}
-<div className="p-4 bg-primary/10 rounded-lg text-center">
+<div className="p-4 rounded-lg text-center mx-auto max-w-3xl mb-12">
           <thead>
             <tr className="bg-primary/10">
               <th className="p-2 border-b border-primary/20 text-foreground">#</th>
@@ -360,7 +365,7 @@ export function InformationSection() {
           <p className="text-foreground">{yajmanContact.name}: {yajmanContact.phone}</p>
         </div>
         {/* Contact groups table */}
-<div className="p-4 bg-primary/10 rounded-lg text-center">
+<div className="p-4 rounded-lg text-center mx-auto max-w-3xl mb-12">
           <thead>
             <tr className="bg-primary/10">
               <th className="p-2 border-b border-primary/20 text-foreground">क्षेत्र</th>
@@ -446,30 +451,6 @@ export function YajmanList({
             </div>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-// Add this import near the other imports
-
-
-// Route‑map component
-function RouteMapSection() {
-  return (
-    <section className="py-12 bg-primary/5">
-      <div className="max-w-5xl mx-auto px-4 text-center">
-        <h2 className="text-2xl font-bold mb-6 text-foreground">
-          यात्रा मार्ग मानचित्र
-        </h2>
-        <img
-          src={routeMap}
-          alt="India route map showing Jaipur → Jagannathpur → Kolkata → Jaipur"
-          className="w-full max-w-4xl mx-auto rounded-lg shadow-md"
-        />
-        <p className="mt-4 text-foreground">
-          यह मानचित्र यात्रा की प्रमुख स्थलों को दर्शाता है – जयपुर से शुरू होकर
-          जगन्नाथपुरी, कोलकाता और फिर वापस जयपुर तक।
-        </p>
       </div>
     </section>
   );
