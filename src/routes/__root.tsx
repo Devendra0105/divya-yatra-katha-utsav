@@ -16,7 +16,7 @@ import {
 } from "@tanstack/react-router";
 
 import { useEffect, type ReactNode } from "react";
-
+const SITE_URL = "https://divya-yatra-katha-utsav.vercel.app";
 import BackgroundMusic from "@/components/BackgroundMusic";
 import { SiteFrame } from "@/components/site-chrome";
 
