@@ -1101,3 +1101,142 @@
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Invitation header (hero): one orchestrated entrance, then slow ambient motion */
+/* ------------------------------------------------------------------ */
+.hero-dust {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero-dust span {
+  position: absolute;
+  bottom: -10px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 9999px;
+  background: oklch(0.78 0.14 80);
+  box-shadow: 0 0 8px 2px oklch(0.78 0.14 80 / 0.6);
+  opacity: 0;
+  animation: hero-dust var(--t) linear var(--w) infinite;
+}
+@keyframes hero-dust {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translateY(-1100px); opacity: 0; }
+}
+@keyframes hero-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes hero-spin {
+  to { rotate: 360deg; }
+}
+
+.hero-emblem { position: relative; }
+.hero-emblem::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 11rem;
+  height: 11rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, oklch(0.85 0.13 85 / 0.55), transparent 68%);
+  animation: hero-breathe 5s ease-in-out infinite;
+}
+@keyframes hero-breathe {
+  50% { transform: scale(1.18); opacity: 0.65; }
+}
+
+.hero-title {
+  animation:
+    sheen 5s ease-in-out 1.6s 2,
+    hero-title-in 1.2s var(--ease-out) 0.35s both;
+}
+@keyframes hero-title-in {
+  from { opacity: 0; filter: blur(10px); transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+
+.hero-stage { position: relative; }
+.hero-rays {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: -1;
+  width: 150%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(oklch(0.8 0.13 82 / 0.38) 0 3deg, transparent 3deg 12deg);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 66%);
+  mask-image: radial-gradient(circle, #000 18%, transparent 66%);
+  animation:
+    hero-fade 1.6s ease-out 0.5s both,
+    hero-spin 120s linear infinite;
+}
+
+.hero-frame { position: relative; }
+.hero-frame::before {
+  content: "";
+  position: absolute;
+  inset: -14px -14px -10px;
+  border-radius: 999px 999px 18px 18px;
+  border: 1px solid color-mix(in oklab, var(--secondary) 70%, transparent);
+  animation: hero-fade 1s ease-out 1.5s both;
+}
+.hero-finial {
+  position: absolute;
+  top: -33px;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  border: 1px solid var(--secondary);
+  background: var(--background);
+  color: var(--primary);
+  box-shadow: 0 0 0 4px var(--background);
+  animation: rise 0.9s var(--ease-out) 1.9s both;
+}
+/* Opens from the centre like parted curtains; the end inset leaves room for the shadow. */
+.hero-arch { animation: arch-open 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.7s both; }
+@keyframes arch-open {
+  from { clip-path: inset(0 50% 0 50%); }
+  to { clip-path: inset(-10px -10px -60px -10px); }
+}
+.hero-zoom { animation: hero-zoom 3s ease-out 0.7s both; }
+@keyframes hero-zoom {
+  from { scale: 1.14; }
+  to { scale: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .hero-arch img {
+      animation: hero-par linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 70svh;
+    }
+  }
+}
+@keyframes hero-par {
+  to { transform: translateY(7%); }
+}
+
+.hero-plaque {
+  padding: 1.1rem 1rem 1rem;
+  border: 1px solid color-mix(in oklab, var(--secondary) 75%, transparent);
+  outline: 1px solid color-mix(in oklab, var(--secondary) 45%, transparent);
+  outline-offset: -6px;
+  background: linear-gradient(180deg, oklch(0.985 0.02 80 / 0.8), oklch(0.96 0.04 75 / 0.7));
+}

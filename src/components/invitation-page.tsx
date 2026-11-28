@@ -1,7 +1,7 @@
 // Invitation page with per‑guest name on the cover
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { useSearch } from "@tanstack/react-router";
-import { BookOpenText, CalendarDays, Clock3, Flower2, MapPin, Phone, Users } from "lucide-react";
+import { BookOpenText, CalendarDays, Clock3, Flower2, MapPin, Phone } from "lucide-react";
 import jagannathArtwork from "@/assets/divya-yatra/jagannath-artwork.jpg.asset.jpeg";
 import { DestinationExplorer } from "@/components/destination-explorer";
 import { InvitationCover } from "@/components/invitation-cover";
@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import {
   AksharHeader,
   DetailList,
-  EmptyDetails,
   OrnamentalDivider,
   PageSection,
   SiteFrame,
@@ -18,14 +17,10 @@ import { accommodation } from "@/data/accommodation";
 
 import { contactGroups, instructions, yajmanContact } from "@/data/instructions";
 import { katha, kathaSchedule, type KathaDay } from "@/data/katha";
-import { videos } from "@/data/videos";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { sanitizeInviteeName } from "@/lib/invitation";
+import { cssVars } from "@/lib/utils";
 import { chiefYajmans, distinguishedYajmans, type YajmanProfile } from "@/data/guests";
-
-
-
-
 const journeyNote = "जयपुर से आरंभ, जयपुर में समापन";
 
 /** Top‑level page component */
@@ -35,20 +30,20 @@ export function InvitationPage() {
   const guestName = sanitizeInviteeName(search["to"]);
 
   if (!opened) {
-  return (
-    <InvitationCover
-      guestName={guestName}
-      onOpened={() => {
-        window.scrollTo(0, 0);
-        setOpened(true);
-      }}
-    />
-  );
-}
+    return (
+      <InvitationCover
+        guestName={guestName}
+        onOpened={() => {
+          window.scrollTo(0, 0);
+          setOpened(true);
+        }}
+      />
+    );
+  }
 
   return (
     <SiteFrame>
-      <InvitationContent guestName={guestName} opened={opened} />
+      <InvitationContent />
     </SiteFrame>
   );
 }
@@ -63,20 +58,11 @@ function AnchorButton({
   variant?: "default" | "outline";
   children: ReactNode;
 }) {
-  // ---- NEW: click handler that scrolls to the target element ----
-  const handleClick = (e: React.MouseEvent) => {
-    // Prevent the router from handling this as a route change
+  // Smooth-scroll to the section instead of letting the router treat "#id" as navigation.
+  const handleClick = (e: MouseEvent) => {
     e.preventDefault();
-
-    // Extract the element id (strip the leading "#")
-    const targetId = href.replace(/^#/, "");
-    const el = document.getElementById(targetId);
-    if (el) {
-      // Smooth scroll to the target section
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+    document.getElementById(href.replace(/^#/, ""))?.scrollIntoView({ behavior: "smooth" });
   };
-  // --------------------------------------------------------------
 
   return (
     <Button
@@ -84,7 +70,6 @@ function AnchorButton({
       className="press h-auto min-h-12 w-full whitespace-normal py-2"
       variant={variant}
     >
-      {/* Attach the custom click handler */}
       <a href={href} onClick={handleClick}>
         {children}
       </a>
@@ -92,7 +77,7 @@ function AnchorButton({
   );
 }
 /** Main content after the cover is opened */
-function InvitationContent({ guestName, opened }: { guestName: string | undefined; opened: boolean }) {
+function InvitationContent() {
   useScrollReveal();
   useEffect(() => {
     document.getElementById("invite")?.focus({ preventScroll: true });
@@ -108,7 +93,7 @@ function InvitationContent({ guestName, opened }: { guestName: string | undefine
       </PageSection>
       <TravelSection />
       <PageSection id="chief-yajmans" eyebrow="यजमान" title="मुख्य यजमान">
-        <YajmanList yajmans={chiefYajmans} title="मुख्य यजमान" variant="chief" />
+        <YajmanList yajmans={chiefYajmans} variant="chief" />
       </PageSection>
       <PageSection id="distinguished-yajmans" eyebrow="यजमान" title="विशिष्ट यजमान">
         <YajmanList yajmans={distinguishedYajmans} variant="regular" />
@@ -119,43 +104,85 @@ function InvitationContent({ guestName, opened }: { guestName: string | undefine
 }
 
 
-/** Section that shows the invitation details and navigation buttons */
+// Rising gold specks behind the header (fixed values so server and client render the same).
+const DUST = [
+  { x: 8, s: 3, t: 13, w: 0 }, { x: 21, s: 4, t: 17, w: 5 }, { x: 35, s: 3, t: 12, w: 9 },
+  { x: 52, s: 5, t: 19, w: 2 }, { x: 67, s: 3, t: 14, w: 7 }, { x: 80, s: 4, t: 16, w: 11 },
+  { x: 92, s: 3, t: 12, w: 4 },
+] as const;
+
+const stagger = (ms: number) => cssVars({ "--d": `${ms}ms` });
+const splitDate = (value: string) => {
+  const [day = "", ...rest] = value.split(" ");
+  return { day, month: rest.join(" ") };
+};
+
+function DateBlock({ label, value }: { label: string; value: string }) {
+  const { day, month } = splitDate(value);
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="font-display text-[2.6rem] leading-[1.15] text-primary">{day}</p>
+      <p className="text-sm text-foreground">{month}</p>
+    </div>
+  );
+}
+
+/** Opening header: emblem, title, haloed Jagannath arch and a date plaque, revealed in sequence. */
 function InviteSection() {
   return (
-    <section id="invite" tabIndex={-1} className="band-top page-enter px-5 pb-10 text-center outline-none sm:px-7">
-      <AksharHeader />
-      <OrnamentalDivider />
-      <h1 className="sheen-text text-[1.9rem] leading-[1.5] text-primary sm:text-[2.15rem]">{katha.title}</h1>
-      <p className="mt-2 text-base leading-7 text-foreground">{katha.location}</p>
+    <section id="invite" tabIndex={-1} className="band-top page-enter hero relative isolate overflow-hidden px-5 pb-10 text-center outline-none sm:px-7">
+      <div className="hero-dust" aria-hidden="true">
+        {DUST.map((d) => (
+          <span key={d.x} style={cssVars({ "--x": `${d.x}%`, "--s": `${d.s}px`, "--t": `${d.t}s`, "--w": `-${d.w}s` })} />
+        ))}
+      </div>
 
-      <div className="my-8" data-reveal="zoom">
-        <div className="arch mx-auto aspect-[5/4] w-full max-w-[19rem]">
-          <div className="kenburns h-full w-full">
-            <img
-              src={jagannathArtwork}
-              alt="भगवान श्री जगन्नाथ का चित्र"
-              className="h-full w-full scale-[1.06] object-cover object-center"
-              loading="lazy"
-              decoding="async"
-            />
+      <div className="hero-emblem rise" style={stagger(0)}>
+        <AksharHeader />
+      </div>
+      <div className="rise" style={stagger(150)}>
+        <OrnamentalDivider />
+      </div>
+      <h1 className="hero-title sheen-text text-[1.9rem] leading-[1.5] text-primary sm:text-[2.15rem]">{katha.title}</h1>
+      <p className="rise mt-2 text-base leading-7 text-foreground" style={stagger(750)}>{katha.location}</p>
+
+      <div className="hero-stage my-10">
+        <div className="hero-rays" aria-hidden="true" />
+        <div className="hero-frame mx-auto w-full max-w-[19rem]">
+          <span className="hero-finial" aria-hidden="true">
+            <Flower2 className="size-5" strokeWidth={1.5} />
+          </span>
+          <div className="arch hero-arch aspect-[5/4] w-full">
+            <div className="hero-zoom h-full w-full">
+              <img
+                src={jagannathArtwork}
+                alt="भगवान श्री जगन्नाथ का चित्र"
+                className="h-full w-full scale-[1.06] object-cover object-center"
+                decoding="async"
+              />
+            </div>
           </div>
         </div>
       </div>
 
-      <ul className="space-y-3 text-sm text-foreground sm:flex sm:flex-wrap sm:justify-center sm:gap-6 sm:space-y-0">
-        <li className="flex items-center justify-center gap-2">
-          <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-primary" />
-          {katha.startDate} – {katha.endDate}
-        </li>
-        <li className="flex items-center justify-center gap-2">
-          <Clock3 aria-hidden="true" className="size-4 shrink-0 text-primary" />
-          {katha.durationDays} दिवसीय यात्रा
-        </li>
-        <li className="flex items-center justify-center gap-2">
-          <MapPin aria-hidden="true" className="size-4 shrink-0 text-primary" />
-          {journeyNote}
-        </li>
-      </ul>
+      <div className="hero-plaque rise mx-auto max-w-[19rem]" style={stagger(1700)}>
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <DateBlock label="आरंभ" value={katha.startDate} />
+          <Flower2 aria-hidden="true" className="size-5 text-secondary" strokeWidth={1.5} />
+          <DateBlock label="समापन" value={katha.endDate} />
+        </div>
+        <ul className="mt-4 space-y-2 border-t border-secondary/50 pt-3 text-sm text-foreground">
+          <li className="flex items-center justify-center gap-2">
+            <Clock3 aria-hidden="true" className="size-4 shrink-0 text-primary" />
+            {katha.durationDays} दिवसीय यात्रा
+          </li>
+          <li className="flex items-center justify-center gap-2">
+            <MapPin aria-hidden="true" className="size-4 shrink-0 text-primary" />
+            {journeyNote}
+          </li>
+        </ul>
+      </div>
 
       <div className="mt-10" data-reveal="up">
         <h2 className="text-[1.45rem] leading-[1.5] text-foreground">भक्ति, कथा और तीर्थ-दर्शन का पावन संगम</h2>
@@ -276,182 +303,89 @@ function KathaDayCard({ day, imageLeft }: { day: KathaDay; imageLeft: boolean })
   );
 }
 
-/** Helper component used elsewhere – keep placeholder implementation */
-function ChipList({ items }: { items: readonly string[] }) {
+const telHref = (phone: string) => `tel:+91${phone}`;
+
+function PhoneLink({ name, phone }: { name: string; phone: string }) {
   return (
-    <ul className="flex flex-wrap gap-2">
-      {items.map((item) => (
-        <li key={item} className="border border-secondary/70 bg-background/60 px-3 py-1 text-sm">
-          {item}
+    <a href={telHref(phone)} className="flex min-h-11 items-center justify-between gap-3 text-foreground">
+      <span>{name}</span>
+      <span className="inline-flex items-center gap-1.5 text-primary">
+        <Phone aria-hidden="true" className="size-4" />
+        {phone}
+      </span>
+    </a>
+  );
+}
+
+/** Route, stay and local transport — rendered with the same DetailList as the Katha section. */
+function TravelSection() {
+  return (
+    <PageSection id="travel" eyebrow="यात्रा" title="यात्रा व्यवस्था">
+      <DetailList
+        items={[
+          { label: "यात्रा मार्ग", value: accommodation.route.join(" → ") },
+          { label: "पुरी में ठहराव", value: `${accommodation.puriHotel} — ${accommodation.roomOccupancy}` },
+          { label: "कोलकाता में ठहराव", value: accommodation.kolkataStay },
+          { label: "यात्रा समिति द्वारा बस व्यवस्था", value: accommodation.committeeTransport.join(", ") },
+          { label: "पुरी में परिवहन", value: accommodation.puriTransport },
+        ]}
+      />
+    </PageSection>
+  );
+}
+
+/** Instructions and tap-to-call contacts. */
+function InformationSection() {
+  return (
+    <PageSection id="info" eyebrow="सूचना" title="आवश्यक निर्देश एवं संपर्क">
+      <ol className="space-y-3 border border-secondary/60 bg-card/70 px-5 py-4 text-sm leading-7 text-foreground">
+        {instructions.map((text, i) => (
+          <li key={text} className="flex items-start gap-3">
+            <span aria-hidden="true" className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border border-secondary/75 bg-primary/10 font-display text-xs text-primary">
+              {i + 1}
+            </span>
+            <span>{text}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-6">
+        <DetailList
+          items={[
+            { label: "यजमान बनने हेतु संपर्क", value: <PhoneLink {...yajmanContact} /> },
+            ...contactGroups.map((group) => ({
+              label: group.region,
+              value: (
+                <div className="divide-y divide-border">
+                  {group.contacts.map((c) => (
+                    <PhoneLink key={c.phone} {...c} />
+                  ))}
+                </div>
+              ),
+            })),
+          ]}
+        />
+      </div>
+    </PageSection>
+  );
+}
+
+/** Portraits only: the surrounding PageSection supplies the heading. */
+function YajmanList({ yajmans, variant }: { yajmans: readonly YajmanProfile[]; variant: "chief" | "regular" }) {
+  const chief = variant === "chief";
+  return (
+    <ul className={chief ? "flex flex-col items-center gap-6" : "grid grid-cols-2 gap-5"}>
+      {yajmans.map((y) => (
+        <li key={y.name} className="flex flex-col items-center text-center">
+          {y.image ? (
+            <div className={`arch aspect-[4/5] w-full ${chief ? "max-w-[15rem]" : "max-w-[10rem]"}`}>
+              <img src={y.image} alt={y.name} className="h-full w-full object-cover object-top" loading="lazy" decoding="async" />
+            </div>
+          ) : null}
+          <p className={`mt-3 font-display text-primary ${chief ? "text-xl" : "text-base"}`}>{y.name}</p>
+          {y.title ? <p className="text-sm text-muted-foreground">{y.title}</p> : null}
         </li>
       ))}
     </ul>
-  );
-}
-import React from "react";
-
-/* Placeholder data – replace with your real travel‑info later */
-const travelInfo = [
-  {
-    title: "Travel Arrangement",
-    description: "All transportation, accommodation & meals are included.",
-  },
-];
-
-export function TravelSection() {
-  return (
-    <section id="travel" className="py-12 bg-primary/5" data-reveal="up">
-      <div className="max-w-5xl mx-auto px-4">
-        <h2 className="text-2xl font-bold text-center mb-6">यात्रा व्यवस्था</h2>
-        <div className="grid gap-6">
-
-          {/* Hotel & Room */}
-          <div className="bg-primary/10 p-4 rounded-lg">
-            <h3 className="text-lg font-medium mb-2 text-foreground">होटल एवं व्यवस्था</h3>
-            <p className="text-foreground mb-1"><strong>{accommodation.puriHotel}</strong></p>
-            <p className="text-foreground">{accommodation.roomOccupancy}</p>
-          </div>
-          {/* Kolkata Stay */}
-          <div className="bg-primary/10 p-4 rounded-lg">
-            <h3 className="text-lg font-medium mb-2 text-foreground">कोलकाता में ठहराव</h3>
-            <p className="text-foreground">{accommodation.kolkataStay}</p>
-          </div>
-          {/* Committee Transport */}
-          <div className="bg-primary/10 p-4 rounded-lg">
-            <h3 className="text-lg font-medium mb-2 text-foreground">यात्रा समिति द्वारा परिवहन</h3>
-            <ul className="list-disc list-inside space-y-1 text-foreground">
-              {accommodation.committeeTransport.map((place, idx) => (
-                <li key={idx}>{place}</li>
-              ))}
-            </ul>
-          </div>
-          {/* Puri Transport */}
-          <div className="bg-primary/10 p-4 rounded-lg">
-            <h3 className="text-lg font-medium mb-2 text-foreground">पुरी में परिवहन</h3>
-            <p className="text-foreground">{accommodation.puriTransport}</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Placeholder – replace with the real InformationSection when you create it */
-export function InformationSection() {
-  return (
-    <section className="py-12 text-center bg-primary/5">
-      <h2 className="text-xl font-semibold text-foreground mb-6">यात्रा निर्देश</h2>
-      <div className="max-w-3xl mx-auto space-y-8">
-        {/* Instructions table */}
-<div className="p-4 rounded-lg text-center mx-auto max-w-3xl mb-12">
-          <thead>
-            <tr className="bg-primary/10">
-              <th className="p-2 border-b border-primary/20 text-foreground">#</th>
-              <th className="p-2 border-b border-primary/20 text-foreground">निर्देश</th>
-            </tr>
-          </thead>
-          <tbody>
-            {instructions.map((inst, i) => (
-              <tr key={i}>
-                <td className="p-2 border-b border-primary/10">{i + 1}</td>
-                <td className="p-2 border-b border-primary/10">{inst}</td>
-              </tr>
-            ))}
-          </tbody>
-</div>
-        {/* Yajman contact */}
-        <div className="text-center">
-          <h3 className="text-lg font-medium mb-2 text-foreground">यजमान संपर्क</h3>
-          <p className="text-foreground">{yajmanContact.name}: {yajmanContact.phone}</p>
-        </div>
-        {/* Contact groups table */}
-<div className="p-4 rounded-lg text-center mx-auto max-w-3xl mb-12">
-          <thead>
-            <tr className="bg-primary/10">
-              <th className="p-2 border-b border-primary/20 text-foreground">क्षेत्र</th>
-              <th className="p-2 border-b border-primary/20 text-foreground">संपर्क</th>
-            </tr>
-          </thead>
-          <tbody>
-            {contactGroups.map((group, i) => (
-              <tr key={i}>
-                <td className="p-2 border-b border-primary/10 align-top font-medium">{group.region}</td>
-                <td className="p-2 border-b border-primary/10">
-                  <ul className="list-disc list-inside space-y-1">
-                    {group.contacts.map((c, j) => (
-                      <li key={j}>{c.name}: {c.phone}</li>
-                    ))}
-                  </ul>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-</div>
-        {/* Footer spacer */}
-        <div className="pt-12"></div>
-      </div>
-    </section>
-  );
-}
-
-
-
-/** Minimal YajmanList placeholder – shows a simple list of names */
-export function YajmanList({
-  yajmans,
-  title,
-  variant,
-}: {
-  yajmans: YajmanProfile[];
-  title: string;
-  variant: "chief" | "regular";
-}) {
-  // "chief" variant: render a single large card
-  if (variant === "chief" && yajmans.length > 0) {
-    const chief = yajmans[0];
-    return (
-      <section className="py-12 bg-primary/5">
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-2xl font-bold mb-4">{title}</h2>
-          {chief.image && (
-            <img
-              src={chief.image}
-              alt={chief.name}
-              className="w-64 aspect-[4/3] object-cover rounded-md mx-auto mb-4 border-4 border-primary"
-            />
-          )}
-          <p className="text-xl font-medium">{chief.name}</p>
-          {chief.title && (
-            <p className="text-gray-600 italic">{chief.title}</p>
-          )}
-        </div>
-      </section>
-    );
-  }
-
-  // "regular" variant: render a responsive grid of cards
-  return (
-    <section id="travel" className="py-12 bg-primary/5" data-reveal="up">
-      <div className="max-w-5xl mx-auto px-4">
-        <h2 className="text-2xl font-bold text-center mb-6">{title}</h2>
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {yajmans.map((y) => (
-            <div
-              key={y.id}
-              className="flex flex-col items-center bg-primary/5 p-4 rounded-lg border border-primary/30 shadow-sm"
-            >
-              {y.image && (
-                <img
-                  src={y.image}
-                  alt={y.name}
-                  className="w-28 aspect-[4/3] object-cover rounded-md mb-3"
-                />
-              )}
-              <p className="font-medium text-center">{y.name}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
   );
 }
