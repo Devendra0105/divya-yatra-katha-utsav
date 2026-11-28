@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Flower2 } from "lucide-react";
 
 import { aksharPurushottamBanner, katha } from "@/data/katha";
+import { cn } from "@/lib/utils";
 
 /** Phone-first column (430px on mobile, gracefully expanded on tablets/desktop). */
 export function PhoneShell({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -66,16 +67,18 @@ export function PageSection({
   eyebrow,
   title,
   revealBody = true,
+  className,
   children,
 }: {
   id: string;
   eyebrow: string;
   title: string;
   revealBody?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="px-5 py-10 sm:px-7">
+    <section id={id} className={cn("px-5 py-10 sm:px-7", className)}>
       <div className="text-center">
         <AksharHeader compact />
         <p className="font-display text-base text-primary">{eyebrow}</p>

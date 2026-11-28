@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ArrowUpRight, ImageOff, MapPinned } from "lucide-react";
+import { ArrowUpRight, ImageOff } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -177,10 +177,10 @@ function DestinationDialog({ destination }: { destination: Destination }) {
           <p className="mt-1 text-sm text-foreground">{destination.location}</p>
         </div>
 
-        <Button asChild className="mt-5 h-auto min-h-12 w-full whitespace-normal py-2">
+        <Button asChild className="mt-5 h-auto min-h-14 w-full flex-col gap-0.5 whitespace-normal py-3 text-base">
           <a href={mapUrl} target="_blank" rel="noreferrer">
-            <MapPinned aria-hidden="true" />
-            Google Maps पर मार्ग
+            <span>📍 रास्ता देखने के लिए यहाँ दबाएँ 👆</span>
+            <span className="text-sm font-normal opacity-90">🗺️ गूगल मैप खुलेगा, फोन रास्ता बताएगा 🚗</span>
           </a>
         </Button>
 
