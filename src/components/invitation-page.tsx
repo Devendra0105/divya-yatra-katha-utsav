@@ -337,7 +337,7 @@ function TravelSection() {
 /** Instructions and tap-to-call contacts. */
 function InformationSection() {
   return (
-    <PageSection id="info" eyebrow="सूचना" title="आवश्यक निर्देश एवं संपर्क">
+    <PageSection id="info" eyebrow="सूचना" title="आवश्यक निर्देश एवं संपर्क" className="pb-[8.5rem]">
       <ol className="space-y-3 border border-secondary/60 bg-card/70 px-5 py-4 text-sm leading-7 text-foreground">
         {instructions.map((text, i) => (
           <li key={text} className="flex items-start gap-3">
@@ -370,19 +370,25 @@ function InformationSection() {
   );
 }
 
-/** Portraits only: the surrounding PageSection supplies the heading. */
+/** Portraits only: the surrounding PageSection supplies the heading. Photos are landscape (two people each), so frames are rectangular. */
 function YajmanList({ yajmans, variant }: { yajmans: readonly YajmanProfile[]; variant: "chief" | "regular" }) {
   const chief = variant === "chief";
   return (
-    <ul className={chief ? "flex flex-col items-center gap-6" : "grid grid-cols-2 gap-5"}>
+    <ul className="grid grid-cols-1 justify-items-center gap-8">
       {yajmans.map((y) => (
-        <li key={y.name} className="flex flex-col items-center text-center">
+        <li key={y.name} className="flex w-full max-w-[19rem] flex-col items-center text-center">
           {y.image ? (
-            <div className={`arch aspect-[4/5] w-full ${chief ? "max-w-[15rem]" : "max-w-[10rem]"}`}>
-              <img src={y.image} alt={y.name} className="h-full w-full object-cover object-top" loading="lazy" decoding="async" />
+            <div className="w-full border-2 border-secondary bg-card p-1.5 shadow-[0_16px_28px_-16px_oklch(0.33_0.12_25/0.6)] outline outline-1 -outline-offset-[7px] outline-secondary/45">
+              <img
+                src={y.image}
+                alt={y.name}
+                className={`w-full object-cover object-[50%_30%] ${chief ? "aspect-[5/4]" : "aspect-[4/3]"}`}
+                loading="lazy"
+                decoding="async"
+              />
             </div>
           ) : null}
-          <p className={`mt-3 font-display text-primary ${chief ? "text-xl" : "text-base"}`}>{y.name}</p>
+          <p className={`mt-3 font-display text-primary ${chief ? "text-xl" : "text-lg"}`}>{y.name}</p>
           {y.title ? <p className="text-sm text-muted-foreground">{y.title}</p> : null}
         </li>
       ))}
