@@ -17,6 +17,7 @@ import { accommodation } from "@/data/accommodation";
 
 import { contactGroups, instructions, yajmanContact } from "@/data/instructions";
 import { katha, kathaSchedule, type KathaDay } from "@/data/katha";
+import { sevaGroups } from "@/data/seva";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { resolveInviteeName } from "@/lib/invitee";
 import { cssVars } from "@/lib/utils";
@@ -98,6 +99,7 @@ function InvitationContent() {
       <PageSection id="distinguished-yajmans" eyebrow="यजमान" title="विशिष्ट यजमान">
         <YajmanList yajmans={distinguishedYajmans} variant="regular" />
       </PageSection>
+      <SevaSection />
       <InformationSection />
     </>
   );
@@ -391,5 +393,35 @@ function YajmanList({ yajmans, variant }: { yajmans: readonly YajmanProfile[]; v
         </li>
       ))}
     </ul>
+  );
+}
+
+const rupees = (n: number) => `₹${n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+
+/** दान सेवा price list, placed just before the contacts. */
+function SevaSection() {
+  return (
+    <PageSection id="seva" eyebrow="सेवा" title="दान सेवा">
+      <div className="space-y-3">
+        {sevaGroups.map((group) => (
+          <section key={group.name} aria-label={group.name} className="border border-secondary/60 bg-card/70">
+            <h3 className="flex items-baseline justify-between gap-3 border-b border-secondary/50 bg-primary/10 px-4 py-2 font-display text-base text-primary last:border-b-0">
+              <span>{group.name}</span>
+              {group.amount ? <span>{rupees(group.amount)}</span> : null}
+            </h3>
+            {group.options ? (
+              <ul className="divide-y divide-border">
+                {group.options.map((option) => (
+                  <li key={option.label} className="flex items-baseline justify-between gap-3 px-4 py-2 text-sm text-foreground">
+                    <span>{option.label}</span>
+                    <span className="font-display text-base text-primary">{rupees(option.amount)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ))}
+      </div>
+    </PageSection>
   );
 }
