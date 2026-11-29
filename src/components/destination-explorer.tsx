@@ -170,6 +170,13 @@ function DestinationDialog({ destination }: { destination: Destination }) {
             {destination.verifiedNote ??
               "यह स्थल यात्रा-विवरणिका की दर्शन-सूची में शामिल है। इसके बारे में अतिरिक्त ऐतिहासिक विवरण उपलब्ध नहीं कराया गया है।"}
           </DialogDescription>
+          {destination.details?.length ? (
+            <div className="space-y-3 text-sm leading-7 text-muted-foreground">
+              {destination.details.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          ) : null}
         </DialogHeader>
 
         <div className="mt-5 border-y border-border py-4">
