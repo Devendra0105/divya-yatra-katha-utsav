@@ -15,13 +15,11 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 
-import { useEffect, type ReactNode } from "react";
-const SITE_URL = "https://divya-yatra-katha-utsav.vercel.app";
+import type { ReactNode } from "react";
+
 import BackgroundMusic from "@/components/BackgroundMusic";
-import { SiteFrame } from "@/components/site-chrome";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 
 /* --------------------------------------------------------------
    Helper components (404, error page, etc.)
@@ -53,12 +51,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-
-  useEffect(() => {
-    reportLovableError(error, {
-      boundary: "tanstack_root_error_component",
-    });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -121,11 +113,8 @@ function RootComponent() {
       {/* Global soft background music */}
       <BackgroundMusic />
 
-      {/* Site header/footer wrapper */}
-      <SiteFrame>
-        {/* All child routes render here */}
-        <Outlet />
-      </SiteFrame>
+      {/* The invitation page supplies its own frame (cover + SiteFrame) */}
+      <Outlet />
     </QueryClientProvider>
   );
 }
@@ -133,6 +122,12 @@ function RootComponent() {
 /* --------------------------------------------------------------
    Export the TanStack Router root route (with context)
    -------------------------------------------------------------- */
+// Link previews (WhatsApp, Facebook, Telegram...) need an ABSOLUTE image address.
+// Set this to your live site address with no slash at the end, e.g. "https://your-site.vercel.app"
+// (or your own domain). The preview picture is public/og-image.jpg.
+const SITE_URL = "";
+const PREVIEW_IMAGE = "/og-image.jpg?v=1"; // change v=1 to v=2 when you replace the picture, so apps refetch it
+
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
 }>()({
@@ -157,10 +152,22 @@ export const Route = createRootRouteWithContext<{
           "जगन्नाथपुरी एवं गंगासागर तीर्थ क्षेत्र की संगीतमय श्रीमद् भागवत कथा का पावन आमंत्रण।",
       },
       { property: "og:type", content: "website" },
+      ...(SITE_URL
+        ? [
+            { property: "og:url", content: SITE_URL },
+            { property: "og:site_name", content: "दिव्य यात्रा" },
+            { property: "og:image", content: `${SITE_URL}${PREVIEW_IMAGE}` },
+            { property: "og:image:width", content: "1200" },
+            { property: "og:image:height", content: "630" },
+            { property: "og:image:alt", content: "दिव्य यात्रा — संगीतमय श्रीमद् भागवत कथा" },
+            { name: "twitter:card", content: "summary_large_image" },
+            { name: "twitter:image", content: `${SITE_URL}${PREVIEW_IMAGE}` },
+          ]
+        : []),
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.ico?v=2", type: "image/x-icon" },
       {
         rel: "preload",
         as: "image",
