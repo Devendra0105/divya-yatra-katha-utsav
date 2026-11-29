@@ -147,9 +147,9 @@ function InviteSection() {
       <h1 className="hero-title sheen-text text-[1.9rem] leading-[1.5] text-primary sm:text-[2.15rem]">{katha.title}</h1>
       <p className="rise mt-2 text-base leading-7 text-foreground" style={stagger(750)}>{katha.location}</p>
 
-      <div className="hero-stage my-10">
+      <div className="hero-stage my-8">
         <div className="hero-rays" aria-hidden="true" />
-        <div className="hero-frame mx-auto w-full max-w-[19rem]">
+        <div className="hero-frame mx-auto w-full max-w-[17rem]">
           <span className="hero-finial" aria-hidden="true">
             <Flower2 className="size-5" strokeWidth={1.5} />
           </span>
@@ -184,7 +184,7 @@ function InviteSection() {
         </ul>
       </div>
 
-      <div className="mt-10" data-reveal="up">
+      <div className="mt-7" data-reveal="up">
         <h2 className="text-[1.45rem] leading-[1.5] text-foreground">भक्ति, कथा और तीर्थ-दर्शन का पावन संगम</h2>
         <p className="mt-3 text-base leading-8 text-muted-foreground">
           {katha.organizers} के तत्वावधान में आयोजित इस दस दिवसीय यात्रा में श्रीमद् भागवत कथा एवं
@@ -192,7 +192,7 @@ function InviteSection() {
         </p>
       </div>
 
-      <div className="mt-8 flex flex-col gap-3 sm:mx-auto sm:max-w-md">
+      <div className="mt-6 flex flex-col gap-3 sm:mx-auto sm:max-w-md">
         <AnchorButton href="#katha">कथा विवरण</AnchorButton>
         <AnchorButton href="#darshan" variant="outline">तीर्थ स्थलों के दर्शन</AnchorButton>
         <AnchorButton href="#travel" variant="outline">यात्रा व्यवस्था देखें</AnchorButton>
@@ -207,6 +207,7 @@ function KathaSection() {
     <PageSection id="katha" eyebrow="कथा" title="कथा विवरण" revealBody={false}>
       <div data-reveal="up">
         <DetailList
+          compact
           items={[
             { label: "कथा", value: katha.title },
             { label: "कथा व्यास", value: `${katha.speaker}, ${katha.speakerAffiliation}` },
@@ -219,13 +220,13 @@ function KathaSection() {
         />
       </div>
 
-      <div className="mt-10">
+      <div className="mt-7">
         <div className="text-center" data-reveal="up">
           <p className="font-display text-sm tracking-wide text-primary">दैनिक कथा क्रम</p>
-          <h3 className="mt-1 text-2xl leading-[1.5] text-foreground">दिवस-वार श्रीमद् भागवत कथा कार्यक्रम</h3>
+          <h3 className="mt-0.5 text-lg leading-[1.5] text-foreground">दिवस-वार श्रीमद् भागवत कथा कार्यक्रम</h3>
           <p className="mt-1 text-sm text-muted-foreground">{katha.dailyDurationNote}</p>
         </div>
-        <div className="mt-6 space-y-6">
+        <div className="mt-4 space-y-4">
           {kathaSchedule.map((day, index) => (
             <KathaDayCard key={day.dayNumber} day={day} imageLeft={index % 2 === 0} />
           ))}
@@ -238,64 +239,61 @@ function KathaSection() {
 /** Individual day card used by KathaSection */
 function KathaDayCard({ day, imageLeft }: { day: KathaDay; imageLeft: boolean }) {
   return (
-    <article className="royal-card katha-day overflow-hidden" data-reveal={imageLeft ? "left" : "right"} aria-label={`${day.dayLabel} — ${day.date}`}>
-      <div className={`grid md:grid-cols-12 gap-0 ${imageLeft ? "" : "katha-day--reversed"}`}>
-        <div
-          className={`katha-day__media flex flex-col items-center justify-center border-b border-secondary/40 p-5 md:col-span-5 md:border-b-0 ${
-            imageLeft ? "md:order-1 md:border-r" : "md:order-2 md:border-l"
-          }`}
-        >
+    <article className="royal-card katha-day overflow-hidden p-3" data-reveal={imageLeft ? "left" : "right"} aria-label={`${day.dayLabel} — ${day.date}`}>
+      {/* Picture sits beside the title (alternating sides) instead of above it, so each card is much shorter. */}
+      <div className={`grid items-start gap-3 ${imageLeft ? "grid-cols-[6.5rem_1fr]" : "grid-cols-[1fr_6.5rem]"}`}>
+        <div className={`katha-day__media rounded-sm p-1.5 ${imageLeft ? "" : "order-2"}`}>
           {day.illustration ? (
             <img
               src={day.illustration}
               alt={day.illustrationAlt}
-              className="w-full max-w-[380px] md:max-w-[460px] object-contain drop-shadow-md transition-transform duration-500 hover:scale-[1.03]"
+              className="w-full object-contain drop-shadow-sm"
               loading="lazy"
               decoding="async"
             />
           ) : (
-            <div className="flex w-full max-w-[14rem] flex-col items-center justify-center rounded-sm border border-dashed border-secondary/75 bg-card/70 px-4 py-6 text-center">
-              <BookOpenText aria-hidden="true" className="size-9 text-primary/80" strokeWidth={1.3} />
-              <p className="mt-3 font-display text-sm leading-6 text-primary">{day.illustrationPlaceholder}</p>
-              <p className="mt-1 text-xs text-muted-foreground">चित्र उपलब्ध होने पर जोड़ा जाएगा</p>
+            <div className="flex flex-col items-center border border-dashed border-secondary/75 bg-card/70 px-1.5 py-2 text-center">
+              <BookOpenText aria-hidden="true" className="size-5 text-primary/80" strokeWidth={1.3} />
+              <p className="mt-1 font-display text-xs leading-4 text-primary">{day.illustrationPlaceholder}</p>
+              <p className="mt-0.5 text-[0.62rem] leading-3 text-muted-foreground">चित्र उपलब्ध होने पर जोड़ा जाएगा</p>
             </div>
           )}
         </div>
-        <div className={`flex flex-col justify-between p-5 sm:p-6 md:col-span-7 ${imageLeft ? "md:order-2" : "md:order-1"}`}>
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-              <span className="inline-flex items-center gap-1.5 border border-secondary/75 bg-primary/10 px-3 py-0.5 font-display text-xs text-primary">
-                <Flower2 aria-hidden="true" className="size-3.5" strokeWidth={1.6} />{day.dayLabel}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                <CalendarDays aria-hidden="true" className="size-3.5 text-primary" />{day.date}
-              </span>
-            </div>
-            <h4 className="mt-3 font-display text-xl leading-[1.5] text-primary">{day.title}</h4>
-            <ul className="mt-3 space-y-2 text-sm leading-7 text-foreground/90">
-              {day.points.map((point) => (
-                <li key={point} className="flex items-start gap-2">
-                  <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-secondary" />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <span className="inline-flex items-center gap-1 border border-secondary/75 bg-primary/10 px-2 py-0.5 font-display text-xs text-primary">
+              <Flower2 aria-hidden="true" className="size-3.5" strokeWidth={1.6} />{day.dayLabel}
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <CalendarDays aria-hidden="true" className="size-3.5 text-primary" />{day.date}
+            </span>
           </div>
-          <div className="katha-meta-box mt-5 grid gap-2.5 border border-secondary/65 bg-background/65 p-3.5 sm:grid-cols-2">
-            <div className="flex items-start gap-2">
-              <Clock3 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-              <div className="min-w-0">
-                <p className="text-[0.72rem] tracking-wide text-muted-foreground">कथा का समय</p>
-                <p className="text-sm font-medium leading-6 text-foreground">{day.timing}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-2">
-              <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-              <div className="min-w-0">
-                <p className="text-[0.72rem] tracking-wide text-muted-foreground">कथा का स्थान</p>
-                <p className="text-sm font-medium leading-6 text-foreground">{day.venue}</p>
-              </div>
-            </div>
+          <h4 className="mt-1.5 font-display text-base leading-snug text-primary">{day.title}</h4>
+        </div>
+      </div>
+
+      <ul className="mt-2.5 space-y-1 border-t border-border pt-2.5 text-sm leading-6 text-foreground/90">
+        {day.points.map((point) => (
+          <li key={point} className="flex items-start gap-2">
+            <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-secondary" />
+            <span>{point}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="katha-meta-box mt-2.5 grid grid-cols-2 gap-2 border border-secondary/65 bg-background/65 p-2.5">
+        <div className="flex items-start gap-1.5">
+          <Clock3 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-primary" />
+          <div className="min-w-0">
+            <p className="text-[0.68rem] tracking-wide text-muted-foreground">कथा का समय</p>
+            <p className="text-[0.82rem] font-medium leading-5 text-foreground">{day.timing}</p>
+          </div>
+        </div>
+        <div className="flex items-start gap-1.5">
+          <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-primary" />
+          <div className="min-w-0">
+            <p className="text-[0.68rem] tracking-wide text-muted-foreground">कथा का स्थान</p>
+            <p className="text-[0.82rem] font-medium leading-5 text-foreground">{day.venue}</p>
           </div>
         </div>
       </div>
@@ -374,11 +372,11 @@ function InformationSection() {
 function YajmanList({ yajmans, variant }: { yajmans: readonly YajmanProfile[]; variant: "chief" | "regular" }) {
   const chief = variant === "chief";
   return (
-    <ul className="grid grid-cols-1 justify-items-center gap-8">
+    <ul className={chief ? "grid grid-cols-1 justify-items-center gap-6" : "grid grid-cols-2 gap-x-3 gap-y-5"}>
       {yajmans.map((y) => (
-        <li key={y.name} className="flex w-full max-w-[19rem] flex-col items-center text-center">
+        <li key={y.name} className={`flex w-full flex-col items-center text-center ${chief ? "max-w-[15rem]" : ""}`}>
           {y.image ? (
-            <div className="w-full border-2 border-secondary bg-card p-1.5 shadow-[0_16px_28px_-16px_oklch(0.33_0.12_25/0.6)] outline outline-1 -outline-offset-[7px] outline-secondary/45">
+            <div className="w-full border-2 border-secondary bg-card p-1 shadow-[0_12px_22px_-14px_oklch(0.33_0.12_25/0.6)] outline outline-1 -outline-offset-[5px] outline-secondary/45">
               <img
                 src={y.image}
                 alt={y.name}
@@ -388,8 +386,8 @@ function YajmanList({ yajmans, variant }: { yajmans: readonly YajmanProfile[]; v
               />
             </div>
           ) : null}
-          <p className={`mt-3 font-display text-primary ${chief ? "text-xl" : "text-lg"}`}>{y.name}</p>
-          {y.title ? <p className="text-sm text-muted-foreground">{y.title}</p> : null}
+          <p className={`mt-2 font-display leading-snug text-primary ${chief ? "text-lg" : "text-sm"}`}>{y.name}</p>
+          {y.title ? <p className="text-xs text-muted-foreground">{y.title}</p> : null}
         </li>
       ))}
     </ul>
