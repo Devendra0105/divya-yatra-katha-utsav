@@ -78,7 +78,7 @@ export function PageSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className={cn("px-5 py-10 sm:px-7", className)}>
+    <section id={id} className={cn("px-5 py-7 sm:px-7", className)}>
       <div className="text-center">
         <AksharHeader compact />
         <p className="font-display text-base text-primary">{eyebrow}</p>
@@ -103,13 +103,27 @@ export function EmptyDetails({ title, description }: { title: string; descriptio
 }
 
 /** Label/value rows used by the Katha and travel sections. */
-export function DetailList({ items }: { items: readonly { label: string; value: ReactNode }[] }) {
+export function DetailList({
+  items,
+  compact = false,
+}: {
+  items: readonly { label: string; value: ReactNode }[];
+  /** Label and value side by side on one row: shorter than the stacked default. */
+  compact?: boolean;
+}) {
   return (
     <dl className="border border-secondary/60 bg-card/70">
       {items.map((item) => (
-        <div key={item.label} className="border-b border-border px-5 py-4 last:border-b-0">
-          <dt className="text-xs text-muted-foreground">{item.label}</dt>
-          <dd className="mt-1 text-base leading-7 text-foreground">{item.value}</dd>
+        <div
+          key={item.label}
+          className={
+            compact
+              ? "grid grid-cols-[5.25rem_1fr] gap-x-3 border-b border-border px-3 py-2 last:border-b-0"
+              : "border-b border-border px-4 py-2.5 last:border-b-0"
+          }
+        >
+          <dt className={compact ? "pt-0.5 text-xs text-muted-foreground" : "text-xs text-muted-foreground"}>{item.label}</dt>
+          <dd className={compact ? "text-sm leading-6 text-foreground" : "mt-0.5 text-[0.95rem] leading-6 text-foreground"}>{item.value}</dd>
         </div>
       ))}
     </dl>
