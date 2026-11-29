@@ -18,7 +18,7 @@ import { accommodation } from "@/data/accommodation";
 import { contactGroups, instructions, yajmanContact } from "@/data/instructions";
 import { katha, kathaSchedule, type KathaDay } from "@/data/katha";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
-import { sanitizeInviteeName } from "@/lib/invitation";
+import { resolveInviteeName } from "@/lib/invitee";
 import { cssVars } from "@/lib/utils";
 import { chiefYajmans, distinguishedYajmans, type YajmanProfile } from "@/data/guests";
 const journeyNote = "जयपुर से आरंभ, जयपुर में समापन";
@@ -27,7 +27,7 @@ const journeyNote = "जयपुर से आरंभ, जयपुर मे
 export function InvitationPage() {
   const [opened, setOpened] = useState(false);
   const search = useSearch({ strict: false }) as Record<string, unknown>;
-  const guestName = sanitizeInviteeName(search["to"]);
+  const guestName = resolveInviteeName(search);
 
   if (!opened) {
     return (
